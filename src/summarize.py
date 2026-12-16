@@ -247,7 +247,7 @@ def plot_error_distribution(checkpoint_dir: Path, path: Path) -> None:
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Prediction − true RUL (cycles)")
     fig.suptitle("Test errors of the demo models (above 0 = late, penalised more by the "
-                 "NASA score)", x=0.06, ha="left", fontsize=12)
+                 "NASA score)", x=0.06, y=1.04, ha="left", fontsize=12)
     fig.savefig(path)
     plt.close(fig)
 

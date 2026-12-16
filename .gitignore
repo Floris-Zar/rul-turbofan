@@ -2,6 +2,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-checkpoints/
-*.pt
 *.npz
+# every run of run_all.py; only the demo models in checkpoints/ are versioned
+checkpoints/runs/
+*.pt
+!checkpoints/*.pt
