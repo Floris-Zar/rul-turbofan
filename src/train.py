@@ -117,9 +117,11 @@ def train(args: argparse.Namespace) -> dict:
     test_metrics["best_val_RMSE"] = best_rmse
     test_metrics["epochs_run"] = len(history["val_rmse"])
 
-    checkpoint_dir = project_dir / "checkpoints"
-    checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint_path = checkpoint_dir / f"{args.subset}_{args.model}.pt"
+    if getattr(args, "checkpoint", None):
+        checkpoint_path = Path(args.checkpoint)
+    else:
+        checkpoint_path = project_dir / "checkpoints" / f"{args.subset}_{args.model}.pt"
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({
         "model_name": args.model,
         "model_state": model.state_dict(),
@@ -132,6 +134,8 @@ def train(args: argparse.Namespace) -> dict:
         "seed": args.seed,
         "metrics": test_metrics,
         "history": history,
+        "test_prediction": test_prediction.tolist(),
+        "test_true_rul": np.asarray(true_rul).tolist(),
     }, checkpoint_path)
 
     print("Test metrics:", json.dumps(test_metrics, indent=2))
@@ -139,7 +143,7 @@ def train(args: argparse.Namespace) -> dict:
     return test_metrics
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train a C-MAPSS RUL model")
     parser.add_argument("--model", choices=sorted(MODEL_NAMES), default="lstm")
     parser.add_argument("--subset", choices=["FD001", "FD002", "FD003", "FD004"],
@@ -157,7 +161,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--log-every", type=int, default=5)
     parser.add_argument("--cpu", action="store_true")
-    return parser.parse_args()
+    parser.add_argument("--checkpoint", default=None,
+                        help="output path (default: checkpoints/<subset>_<model>.pt)")
+    return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
