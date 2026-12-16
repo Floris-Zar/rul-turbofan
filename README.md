@@ -9,6 +9,22 @@ This project predicts how many operating cycles remain before a turbofan engine 
 - `lstm` — LSTM
 - `transformer` — Transformer encoder
 
+## Repository structure
+
+```text
+├── app.py                  Gradio demo
+├── Dockerfile              demo container
+├── docker-compose.yml      Docker demo service
+├── requirements.txt
+├── checkpoints/            trained model checkpoints
+├── data/CMAPSS/            NASA C-MAPSS FD001–FD004 data
+└── src/
+    ├── data.py             loading and preprocessing utilities
+    ├── metrics.py          RMSE, MAE, and NASA PHM08 score
+    ├── models.py           MLP, 1D-CNN, LSTM, Transformer
+    └── train.py            training and evaluation entry point
+```
+
 ## Setup
 
 ```bash
@@ -38,4 +54,14 @@ After training at least one model:
 python app.py
 ```
 
-Select a C-MAPSS subset and test engine to compare the available trained predictions across its operating cycles.
+Open `http://localhost:7860`. Select a C-MAPSS subset and test engine to compare available trained predictions across its operating cycles.
+
+### Docker
+
+```bash
+docker compose up --build demo
+```
+
+## Method
+
+Training targets are capped at 125 cycles. The preprocessing removes constant features, standardizes the remaining sensor and operating-setting inputs, and creates 30-cycle sliding windows. Test engines are left-padded when they contain fewer than 30 cycles. The demo evaluates a prediction at every observed cycle of the selected engine.

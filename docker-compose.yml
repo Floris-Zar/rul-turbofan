@@ -1,0 +1,6 @@
+services:
+  demo:
+    build: .
+    image: rul-turbofan
+    ports:
+      - "7860:7860"
